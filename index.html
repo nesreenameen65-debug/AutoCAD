@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موسوعة أوامر الأوتوكاد | AutoCAD Command Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo for Arabic, JetBrains Mono for CAD Commands -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for CAD & UI Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cad: {
+                            bg: '#0f172a',
+                            surface: '#1e293b',
+                            border: '#334155',
+                            cyan: '#06b6d4',
+                            amber: '#f59e0b',
+                            terminal: '#090d16'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* CAD Blueprint Grid Background */
+        .cad-grid-bg {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                linear-gradient(to right, rgba(6, 182, 212, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(6, 182, 212, 0.02) 1px, transparent 1px);
+            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+        }
+
+        /* Custom Scrollbar for Terminal & Cards */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+
+        /* Crosshair subtle cursor effect on header */
+        .cad-crosshair {
+            cursor: crosshair;
+        }
+
+        /* Terminal blinking cursor */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        /* Print Styles for My Cheat Sheet */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printCheatSheetContainer, #printCheatSheetContainer * {
+                visibility: visible;
+            }
+            #printCheatSheetContainer {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="cad-grid-bg text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Top CAD Ribbon / Navbar -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-700/80 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-md shadow-cyan-500/20 border border-cyan-400/30">
+                    <span class="font-mono font-bold text-xl text-slate-950">A</span>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                        <span>موسوعة أوامر الأوتوكاد</span>
+                        <span dir="ltr" class="hidden md:inline-block text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">AutoCAD Command Hub</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">المرجع الهندسي الشامل للأوامر، الاختصارات، ومتغيرات النظام</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- My Cheat Sheet Button with Counter -->
+                <button onclick="openCheatSheetModal()" class="relative flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 text-xs sm:text-sm font-bold transition-all shadow-sm">
+                    <i class="fa-solid fa-bookmark"></i>
+                    <span class="hidden sm:inline">ورقة الغش الخاصة بي</span>
+                    <span class="sm:hidden">المفضلة</span>
+                    <span id="favBadgeCount" class="font-mono text-xs px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-extrabold">0</span>
+                </button>
+
+                <button onclick="scrollToSection('workflow-section')" class="hidden lg:flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition-all">
+                    <i class="fa-solid fa-wrench text-cyan-400"></i>
+                    <span>خطوات العمل وحل المشاكل</span>
+                </button>
+
+                <button onclick="scrollToSection('simulator-section')" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 text-xs sm:text-sm font-semibold transition-all">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span class="hidden md:inline">محاكي الأوامر</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Hero & Search Section -->
+        <section class="cad-crosshair relative rounded-2xl bg-slate-900/80 border border-slate-700/80 p-6 sm:p-10 shadow-2xl overflow-hidden">
+            <!-- Decorative Blueprint Corner Marks -->
+            <div class="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-cyan-500/40"></div>
+            <div class="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-cyan-500/40"></div>
+            <div class="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-cyan-500/40"></div>
+            <div class="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-cyan-500/40"></div>
+
+            <div class="max-w-3xl mx-auto text-center space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-medium">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span>قاعدة بيانات هندسية متكاملة للمعماريين والمدنيين والميكانيكيين</span>
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-white leading-tight">
+                    موسوعة <span class="text-transparent bg-clip-text bg-gradient-to-l from-cyan-400 to-amber-400">AutoCAD Command Hub</span> التفاعلية
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base">
+                    ابحث فوراً باسم الأمر الإنجليزي (مثل <code dir="ltr" class="text-cyan-400 font-mono">TRIM</code>)، أو الاختصار (مثل <code dir="ltr" class="text-amber-400 font-mono">TR</code>)، أو الوظيفة بالعربية، واحفظ أوامرك المفضلة في ورقة الغش الخاصة بك.
+                </p>
+
+                <!-- Search Input Bar -->
+                <div class="relative mt-6 max-w-2xl mx-auto">
+                    <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass text-cyan-400 text-lg"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="ابحث عن أمر، اختصار، أو وظيفة... (مثال: L, LINE, تدوير, طباعة)" 
+                        class="w-full pr-12 pl-12 py-4 bg-slate-950/90 border-2 border-slate-700 focus:border-cyan-500 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-cyan-500/10 transition-all text-base shadow-inner"
+                    >
+                    <button 
+                        id="clearSearchBtn" 
+                        onclick="clearSearch()" 
+                        class="hidden absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 hover:text-amber-400 transition-colors"
+                        title="مسح البحث"
+                    >
+                        <i class="fa-solid fa-circle-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Quick Filter Stats -->
+                <div class="flex flex-wrap items-center justify-center gap-4 pt-2 text-xs text-slate-400">
+                    <span>الأوامر المعروضة: <strong id="visibleCount" class="text-cyan-400 font-mono text-sm">38</strong> عنصر</span>
+                    <span>•</span>
+                    <span>اضغط على أيقونة <i class="fa-regular fa-bookmark text-amber-400"></i> لحفظ الأمر في ورقة الغش</span>
+                </div>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-2" id="categoryTabs">
+                <button data-cat="all" class="cat-btn active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20">
+                    الكل <span class="font-mono text-xs opacity-80">(All)</span>
+                </button>
+                <button data-cat="draw" class="cat-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800/90 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                    <i class="fa-solid fa-pen-ruler text-cyan-400 ml-1"></i> الرسم 2D <span class="font-mono text-xs text-slate-400">(Draw)</span>
+                </button>
+                <button data-cat="modify" class="cat-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800/90 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                    <i class="fa-solid fa-scissors text-amber-400 ml-1"></i> التعديل <span class="font-mono text-xs text-slate-400">(Modify)</span>
+                </button>
+                <button data-cat="annotation" class="cat-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800/90 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                    <i class="fa-solid fa-ruler-combined text-purple-400 ml-1"></i> الأبعاد والنصوص <span class="font-mono text-xs text-slate-400">(Annotation)</span>
+                </button>
+                <button data-cat="layers" class="cat-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800/90 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                    <i class="fa-solid fa-layer-group text-emerald-400 ml-1"></i> الطبقات والبلوكات <span class="font-mono text-xs text-slate-400">(Layers & Blocks)</span>
+                </button>
+                <button data-cat="system" class="cat-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800/90 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                    <i class="fa-solid fa-sliders text-rose-400 ml-1"></i> متغيرات النظام والطباعة <span class="font-mono text-xs text-slate-400">(System & Plot)</span>
+                </button>
+                <button data-cat="fkeys" class="cat-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800/90 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                    <i class="fa-solid fa-keyboard text-sky-400 ml-1"></i> الاختصارات السريعة <span class="font-mono text-xs text-slate-400">(F1-F12)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Commands Grid -->
+        <section aria-label="قائمة أوامر أوتوكاد">
+            <div id="commandsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Cards injected dynamically via JS -->
+            </div>
+
+            <!-- Empty State when no search matches -->
+            <div id="emptyState" class="hidden text-center py-16 bg-slate-900/60 rounded-2xl border border-slate-800">
+                <i class="fa-solid fa-compass-drafting text-5xl text-slate-600 mb-4"></i>
+                <h3 class="text-xl font-bold text-slate-300">لم يتم العثور على أوامر مطابقة</h3>
+                <p class="text-slate-500 text-sm mt-1">جرب البحث باستخدام اختصار آخر أو مسح فلاتر البحث الحالية.</p>
+                <button onclick="clearSearch()" class="mt-4 px-5 py-2 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 hover:bg-cyan-500/30 text-sm font-semibold transition-all">
+                    عرض جميع الأوامر
+                </button>
+            </div>
+        </section>
+
+        <!-- Interactive AutoCAD Command Line Simulator -->
+        <section id="simulator-section" class="scroll-mt-24">
+            <div class="rounded-2xl bg-slate-950 border-2 border-slate-700 shadow-2xl overflow-hidden">
+                <!-- Simulator Header Bar -->
+                <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="flex gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold text-slate-200 mr-2 flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-cyan-400"></i>
+                            محاكي سطر أوامر أوتوكاد (Interactive Command Line)
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="text-slate-400 hidden sm:inline">أوامر مقترحة:</span>
+                        <button onclick="runSimulatedCommand('L')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-500/20 text-cyan-400 font-mono border border-slate-700 transition-colors">L</button>
+                        <button onclick="runSimulatedCommand('TR')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-500/20 text-cyan-400 font-mono border border-slate-700 transition-colors">TR</button>
+                        <button onclick="runSimulatedCommand('O')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-500/20 text-cyan-400 font-mono border border-slate-700 transition-colors">O</button>
+                        <button onclick="runSimulatedCommand('FILEDIA')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-500/20 text-amber-400 font-mono border border-slate-700 transition-colors">FILEDIA</button>
+                        <button onclick="runSimulatedCommand('OVERKILL')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-500/20 text-cyan-400 font-mono border border-slate-700 transition-colors">OVERKILL</button>
+                        <button onclick="clearTerminal()" class="px-2 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-colors mr-1" title="مسح الشاشة">
+                            مسح
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Terminal History Output -->
+                <div id="terminalHistory" class="p-4 h-64 overflow-y-auto font-mono text-xs sm:text-sm space-y-3 bg-[#070b14]">
+                    <div class="text-slate-400">
+                        <span class="text-cyan-400 font-bold">AutoCAD 2026 Engineering Environment Ready.</span><br>
+                        <span class="font-sans text-slate-300">مرحباً بك في محاكي سطر الأوامر! اكتب أي اختصار (مثل <code class="text-amber-400">REC</code> أو <code class="text-amber-400">MI</code> أو <code class="text-amber-400">LA</code>) واضغط <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200 border border-slate-600">Enter</kbd> لرؤية تسلسل خطوات التنفيذ ونصائح المحترفين.</span>
+                    </div>
+                </div>
+
+                <!-- Command Input Line (LTR style matching real AutoCAD) -->
+                <form id="terminalForm" dir="ltr" class="bg-slate-900 border-t border-slate-700 px-4 py-3 flex items-center gap-2">
+                    <span class="font-mono text-sm font-bold text-cyan-400 whitespace-nowrap select-none flex items-center gap-1.5">
+                        <i class="fa-solid fa-chevron-right text-xs text-amber-400"></i>
+                        Command:
+                    </span>
+                    <input 
+                        type="text" 
+                        id="terminalInput" 
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="Type a command or alias (e.g., LINE, TR, O, B, OVERKILL)..." 
+                        class="w-full bg-transparent text-white font-mono text-sm focus:outline-none placeholder-slate-600"
+                    >
+                    <button type="submit" class="px-3 py-1 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono font-bold text-xs transition-colors">
+                        ENTER ↵
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Quick Workflow & Troubleshooting Cheat Sheet Section -->
+        <section id="workflow-section" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+            <!-- Workflow Card -->
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-6 shadow-xl">
+                <div class="flex items-center gap-3 mb-5 border-b border-slate-800 pb-4">
+                    <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-list-check text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">خطوات العمل الاحترافية (CAD Workflows)</h3>
+                        <p class="text-xs text-slate-400">تسلسل الأوامر القياسي لتنظيف الملفات وتجهيزها للطباعة والتسليم</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Workflow 1 -->
+                    <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800">
+                        <h4 class="text-sm font-bold text-cyan-400 mb-2 flex items-center justify-between">
+                            <span>1. تسلسل تنظيف وتخفيف اللوحات الثقيلة</span>
+                            <span class="text-xs font-mono text-slate-500">File Cleanup</span>
+                        </h4>
+                        <div dir="ltr" class="flex flex-wrap items-center gap-2 my-2 font-mono text-xs">
+                            <button onclick="runSimulatedCommand('OVERKILL')" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">OVERKILL</button>
+                            <i class="fa-solid fa-arrow-right text-slate-600"></i>
+                            <button onclick="runSimulatedCommand('PURGE')" class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30">PURGE (PU)</button>
+                            <i class="fa-solid fa-arrow-right text-slate-600"></i>
+                            <button onclick="runSimulatedCommand('AUDIT')" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30">AUDIT (Y)</button>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            يزيل الخطوط المتراكبة والمكررة أولاً، ثم يحذف البلوكات والطبقات غير المستخدمة، وأخيراً يفحص قاعدة بيانات الرسم ويصلح الأخطاء التالفة.
+                        </p>
+                    </div>
+
+                    <!-- Workflow 2 -->
+                    <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800">
+                        <h4 class="text-sm font-bold text-cyan-400 mb-2 flex items-center justify-between">
+                            <span>2. تجهيز اللوحة للطباعة الاحترافية (Layout & Plot)</span>
+                            <span class="text-xs font-mono text-slate-500">Plot Prep</span>
+                        </h4>
+                        <div dir="ltr" class="flex flex-wrap items-center gap-2 my-2 font-mono text-xs">
+                            <button onclick="runSimulatedCommand('PAGESETUP')" class="px-2.5 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700 hover:border-cyan-500">PAGESETUP</button>
+                            <i class="fa-solid fa-arrow-right text-slate-600"></i>
+                            <button onclick="runSimulatedCommand('MVIEW')" class="px-2.5 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700 hover:border-cyan-500">MVIEW (MV)</button>
+                            <i class="fa-solid fa-arrow-right text-slate-600"></i>
+                            <button onclick="runSimulatedCommand('PLOT')" class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30">PLOT (CTRL+P)</button>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            ضبط مقاس الورقة في الـ Layout، إنشاء نوافذ عرض (Viewports) بمقياس رسم دقيق (Scale)، ثم تصدير اللوحة بصيغة PDF مع جدول سماكات الأقلام (CTB).
+                        </p>
+                    </div>
+
+                    <!-- Workflow 3 -->
+                    <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800">
+                        <h4 class="text-sm font-bold text-cyan-400 mb-2 flex items-center justify-between">
+                            <span>3. تجميع وتصدير المشروع بالكامل مع المرفقات</span>
+                            <span class="text-xs font-mono text-slate-500">Package & Send</span>
+                        </h4>
+                        <div dir="ltr" class="flex flex-wrap items-center gap-2 my-2 font-mono text-xs">
+                            <button onclick="runSimulatedCommand('XREF')" class="px-2.5 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700 hover:border-cyan-500">XREF (XR)</button>
+                            <i class="fa-solid fa-arrow-right text-slate-600"></i>
+                            <button onclick="runSimulatedCommand('ETRANSMIT')" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">ETRANSMIT</button>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            يجمع ملف الرسم الأصلي مع كافة ملفات الـ XREF والخطوط (Fonts) وصور التهشير وجداول الطباعة (CTB) في ملف مضغوط واحد جاهز للإرسال.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Variables & Troubleshooting Card -->
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-6 shadow-xl">
+                <div class="flex items-center gap-3 mb-5 border-b border-slate-800 pb-4">
+                    <div class="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                        <i class="fa-solid fa-screwdriver-wrench text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">حل مشاكل الأوامر ومتغيرات النظام (System Variables)</h3>
+                        <p class="text-xs text-slate-400">إصلاح أشهر المشاكل المفاجئة في واجهة الأوتوكاد وأدوات التحديد</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Var 1: PICKFIRST -->
+                    <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span dir="ltr" class="font-mono font-bold text-cyan-400 text-sm">PICKFIRST = 1</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20">تحديد العناصر</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            <strong class="text-slate-200">المشكلة:</strong> زر Delete لا يحذف العناصر المحددة مسبقاً. <strong class="text-slate-200">الحل:</strong> اجعل القيمة <code class="text-cyan-400">1</code>.
+                        </p>
+                    </div>
+
+                    <!-- Var 2: FILEDIA -->
+                    <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span dir="ltr" class="font-mono font-bold text-cyan-400 text-sm">FILEDIA = 1</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20">نوافذ الحوار</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            <strong class="text-slate-200">المشكلة:</strong> اختفاء نافذة اختيار الملفات عند الفتح أو الحفظ وظهورها كنص. <strong class="text-slate-200">الحل:</strong> اجعل القيمة <code class="text-cyan-400">1</code>.
+                        </p>
+                    </div>
+
+                    <!-- Var 3: MIRRTEXT -->
+                    <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span dir="ltr" class="font-mono font-bold text-cyan-400 text-sm">MIRRTEXT = 0</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20">انقلاب النصوص</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            <strong class="text-slate-200">المشكلة:</strong> انقلاب الكتابة بالمقلوب عند استخدام أمر Mirror. <strong class="text-slate-200">الحل:</strong> اجعل القيمة <code class="text-cyan-400">0</code>.
+                        </p>
+                    </div>
+
+                    <!-- Var 4: OSNAP & ORTHO -->
+                    <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span dir="ltr" class="font-mono font-bold text-amber-400 text-sm">OSNAP (F3) / ORTHO (F8)</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">دقة الرسم</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            مفتاح <code class="text-amber-400">F3</code> لتفعيل التقاط النقاط الهندسية، ومفتاح <code class="text-amber-400">F8</code> لتقييد الرسم بالزوايا القائمة (90°).
+                        </p>
+                    </div>
+
+                    <!-- Var 5: PICKADD -->
+                    <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span dir="ltr" class="font-mono font-bold text-cyan-400 text-sm">PICKADD = 2</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20">التحديد المتعدد</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            <strong class="text-slate-200">المشكلة:</strong> تحديد عنصر جديد يلغي تحديد العنصر السابق. <strong class="text-slate-200">الحل:</strong> اجعل القيمة <code class="text-cyan-400">2</code>.
+                        </p>
+                    </div>
+
+                    <!-- Var 6: LTSCALE -->
+                    <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span dir="ltr" class="font-mono font-bold text-amber-400 text-sm">LTSCALE / PSLTSCALE</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">الخطوط المتقطعة</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            لإظهار الخطوط المتقطعة (Dashed/Center) بشكل صحيح في الـ Model والـ Layout دون أن تبدو متصلة.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- My Cheat Sheet Modal (Favorites Drawer/Modal with Print Support) -->
+    <div id="cheatSheetModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="relative w-full max-w-4xl rounded-2xl bg-slate-900 border-2 border-amber-500/40 shadow-2xl overflow-hidden my-8">
+            <!-- Modal Header -->
+            <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-bookmark"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">ورقة الغش الخاصة بي (My AutoCAD Cheat Sheet)</h3>
+                        <p class="text-xs text-slate-400">قائمتك المخصصة المحفوظة محلياً لسرعة الوصول والطباعة</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="printCheatSheet()" id="printBtn" class="px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-print"></i>
+                        <span>طباعة كمرجع سريع (Print / PDF)</span>
+                    </button>
+                    <button onclick="clearFavorites()" id="clearFavBtn" class="px-3 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold transition-all">
+                        مسح الكل
+                    </button>
+                    <button onclick="closeCheatSheetModal()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body (Printable Area) -->
+            <div id="printCheatSheetContainer" class="p-6 max-h-[70vh] overflow-y-auto">
+                <!-- Print-only Header -->
+                <div class="hidden print:block mb-6 border-b-2 border-black pb-3">
+                    <h1 class="text-2xl font-bold">موسوعة أوامر الأوتوكاد - AutoCAD Command Hub (ورقة الغش السريعة)</h1>
+                    <p class="text-sm text-gray-600">مرجع الأوامر والاختصارات الهندسية المخصصة</p>
+                </div>
+
+                <div id="cheatSheetList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Favorites injected dynamically -->
+                </div>
+
+                <div id="emptyCheatSheet" class="text-center py-12">
+                    <i class="fa-regular fa-bookmark text-4xl text-slate-600 mb-3"></i>
+                    <h4 class="text-base font-bold text-slate-300">قائمتك المخصصة فارغة حالياً</h4>
+                    <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                        اضغط على زر الحفظ <i class="fa-regular fa-bookmark text-amber-400 mx-1"></i> الموجود في أي بطاقة أمر لإضافته هنا وتكوين ورقة الغش الخاصة بك.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950/90 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>تم التصميم والتطوير خصيصاً للمهندسين ومستخدمي برامج التصميم الهندسي (CAD).</p>
+            <div dir="ltr" class="font-mono text-slate-400 flex items-center gap-3">
+                <span>UNITS: MM / M</span>
+                <span>•</span>
+                <span class="text-cyan-500">SNAP: ON</span>
+                <span>•</span>
+                <span class="text-amber-500">GRID: ON</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification for Copy Feedback -->
+    <div id="copyToast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 border border-cyan-500 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+                <p class="text-xs text-slate-400">تم نسخ الأمر إلى الحافظة</p>
+                <p id="toastCmdText" dir="ltr" class="font-mono font-bold text-sm text-cyan-400">LINE</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        /**
+         * Comprehensive AutoCAD Commands Database (38 Essential Commands, System Variables & Function Keys)
+         */
+        const cadCommands = [
+            // --- DRAW 2D (الرسم 2D) ---
+            {
+                id: 'line',
+                command: 'LINE',
+                alias: 'L',
+                category: 'draw',
+                catLabelAr: 'الرسم 2D',
+                catLabelEn: 'Draw',
+                arName: 'رسم خط مستقيم',
+                description: 'رسم قطع مستقيمة متصلة أو منفصلة، بحيث يكون كل ضلع عنصراً مستقلاً بذاته.',
+                steps: [
+                    'Specify first point: حدد نقطة البداية',
+                    'Specify next point or [Undo]: حدد النقطة التالية أو أدخل الطول',
+                    'Specify next point or [Close/Undo]: اضغط C لإغلاق الشكل أو Enter للإنهاء'
+                ],
+                tip: 'استخدم مفتاح F8 لتفعيل التعامد (Ortho) لرسم خطوط أفقية ورأسية بدقة 100%.'
+            },
+            {
+                id: 'polyline',
+                command: 'POLYLINE',
+                alias: 'PL',
+                category: 'draw',
+                catLabelAr: 'الرسم 2D',
+                catLabelEn: 'Draw',
+                arName: 'رسم خط متعدد متصل (بولي لاين)',
+                description: 'رسم سلسلة متصلة من الخطوط والأقواس كعنصر واحد متكامل، مما يسهل حساب المساحة والمحيط.',
+                steps: [
+                    'Specify start point: حدد نقطة البداية',
+                    'Specify next point or [Arc/Halfwidth/Length/Undo/Width]: اختر A للتحويل لقوس أو W لتحديد السُمك',
+                    'Specify next point or [Close]: اضغط C لإغلاق المضلع'
+                ],
+                tip: 'لتحويل خطوط عادية متصلة إلى Polyline واحد، استخدم الأمر JOIN (اختصاره J).'
+            },
+            {
+                id: 'circle',
+                command: 'CIRCLE',
+                alias: 'C',
+                category: 'draw',
+                catLabelAr: 'الرسم 2D',
+                catLabelEn: 'Draw',
+                arName: 'رسم دائرة',
+                description: 'إنشاء دائرة بعدة طرق: المركز ونصف القطر (الافتراضي)، المركز والقطر، نقطتين، أو ثلاث نقاط.',
+                steps: [
+                    'Specify center point for circle or [3P/2P/Ttr]: حدد مركز الدائرة',
+                    'Specify radius of circle or [Diameter]: أدخل نصف القطر أو اكتب D لإدخال القطر كاملاً'
+                ],
+                tip: 'خيار Ttr (Tan, Tan, Radius) مثالي لرسم دائرة تمس خطين معلومين بنصف قطر محدد.'
+            },
+            {
+                id: 'arc',
+                command: 'ARC',
+                alias: 'A',
+                category: 'draw',
+                catLabelAr: 'الرسم 2D',
+                catLabelEn: 'Draw',
+                arName: 'رسم قوس',
+                description: 'رسم قوس هندسي عبر تحديد ثلاث نقاط (بداية، منتصف، نهاية) أو باستخدام المركز والزاوية.',
+                steps: [
+                    'Specify start point of arc or [Center]: حدد نقطة بداية القوس',
+                    'Specify second point of arc or [Center/End]: حدد النقطة الثانية على مسار القوس',
+                    'Specify end point of arc: حدد نقطة نهاية القوس'
+                ],
+                tip: 'يرسم الأوتوكاد الأقواس افتراضياً عكس عقارب الساعة؛ اضغط Ctrl لعكس الاتجاه.'
+            },
+            {
+                id: 'rectangle',
+                command: 'RECTANGLE',
+                alias: 'REC',
+                category: 'draw',
+                catLabelAr: 'الرسم 2D',
+                catLabelEn: 'Draw',
+                arName: 'رسم مستطيل أو مربع',
+                description: 'رسم مستطيل مغلق كعنصر Polyline واحد بتحديد ركنين متقابلين أو بإدخال الأبعاد مباشرة.',
+                steps: [
+                    'Specify first corner point or [Chamfer/Fillet/Width]: حدد الركن الأول',
+                    'Specify other corner point or [Area/Dimensions/Rotation]: اكتب D لإدخال الطول والعرض'
+                ],
+                tip: 'يمكنك عمل شطف للأركان (Fillet) أثناء رسم المستطيل مباشرة باختيار F قبل تحديد الركن الأول.'
+            },
+            {
+                id: 'polygon',
+                command: 'POLYGON',
+                alias: 'POL',
+                category: 'draw',
+                catLabelAr: 'الرسم 2D',
+                catLabelEn: 'Draw',
+                arName: 'رسم مضلع منتظم',
+                description: 'إنشاء مضلعات هندسية متساوية الأضلاع (من 3 إلى 1024 ضلع) مثل المثلث، المسدس، والمثمن.',
+                steps: [
+                    'Enter number of sides: أدخل عدد أضلاع المضلع (مثلاً 6)',
+                    'Specify center of polygon or [Edge]: حدد المركز أو اختر E للرسم بمعلومية طول الضلع',
+                    'Enter an option [Inscribed in circle/Circumscribed about circle]: اختر داخل دائرة I أو خارجها C'
+                ],
+                tip: 'خيار Edge (E) هو الأسرع لرسم مسدس أو مثمن بطول ضلع دقيق ومعلوم.'
+            },
+            {
+                id: 'spline',
+                command: 'SPLINE',
+                alias: 'SPL',
+                category: 'draw',
+                catLabelAr: 'الرسم 2D',
+                catLabelEn: 'Draw',
+                arName: 'رسم منحنى انسيابي حر',
+                description: 'رسم منحنيات ناعمة تمر عبر سلسلة من نقاط التحكم، مثالي لخطوط الكنتور واللاندسكيب.',
+                steps: [
+                    'Specify first point or [Method/Knots/Object]: حدد نقطة بداية المنحنى',
+                    'Enter next point: حدد النقاط المتتالية لتشكيل الانحناء',
+                    'Press Enter to finish: اضغط Enter لإنهاء المنحنى'
+                ],
+                tip: 'يمكن تحويل Polyline متعرج إلى منحنى ناعم عبر أمر PEDIT ثم اختيار خيار Spline.'
+            },
+            {
+                id: 'hatch',
+                command: 'HATCH',
+                alias: 'H',
+                category: 'draw',
+                catLabelAr: 'الرسم 2D',
+                catLabelEn: 'Draw',
+                arName: 'تهشير وتظليل المساحات',
+                description: 'ملء المساحات المغلقة بنماذج تهشير هندسية (خرسانة، طوب، عزل) أو تدرجات لونية.',
+                steps: [
+                    'Pick internal point or [Select objects]: انقر داخل المنطقة المغلقة',
+                    'Adjust Pattern, Scale, and Angle from Ribbon: اضبط نوع التهشير ومقياسه',
+                    'Press Enter to apply: اضغط Enter لاعتماد التهشير'
+                ],
+                tip: 'إذا لم يعمل التهشير، تأكد أن المنطقة مغلقة تماماً أو ارفع قيمة Gap Tolerance في إعدادات التهشير.'
+            },
+            {
+                id: 'xline',
+                command: 'XLINE',
+                alias: 'XL',
+                category: 'draw',
+                catLabelAr: 'الرسم 2D',
+                catLabelEn: 'Draw',
+                arName: 'خطوط العمل اللانهائية (محاور)',
+                description: 'رسم خطوط مساعدة ممتدة إلى ما لا نهاية في الاتجاهين لإسقاط الواجهات والقطاعات والمحاور.',
+                steps: [
+                    'Specify a point or [Hor/Ver/Ang/Bisect/Offset]: اختر H للأفقي أو V للرأسي',
+                    'Specify through point: انقر في نقاط الإسقاط المطلوبة'
+                ],
+                tip: 'ضع خطوط XLINE دائماً على طبقة مستقلة بلون مميز واجعلها غير قابلة للطباعة (No Plot).'
+            },
+
+            // --- MODIFY (التعديل) ---
+            {
+                id: 'move',
+                command: 'MOVE',
+                alias: 'M',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'تحريك ونقل العناصر',
+                description: 'نقل عنصر أو مجموعة عناصر من موقعها الحالي إلى موقع جديد بمسافة واتجاه محددين.',
+                steps: [
+                    'Select objects: حدد العناصر المراد نقلها ثم اضغط Enter',
+                    'Specify base point or [Displacement]: حدد نقطة الإمساك (Base Point)',
+                    'Specify second point: حدد النقطة الجديدة أو اكتب مسافة الإزاحة'
+                ],
+                tip: 'اختيار نقطة إمساك دقيقة باستخدام OSNAP (مثل ركن عمود) يضمن تطابق العناصر تماماً.'
+            },
+            {
+                id: 'copy',
+                command: 'COPY',
+                alias: 'CO / CP',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'نسخ العناصر',
+                description: 'إنشاء نسخة أو عدة نسخ متكررة من العناصر المحددة مع الإبقاء على العنصر الأصلي.',
+                steps: [
+                    'Select objects: حدد العناصر ثم اضغط Enter',
+                    'Specify base point: حدد نقطة الأساس للنسخ',
+                    'Specify second point or [Array]: انقر لوضع النسخ أو اختر A لتكرار مصفوفة خطية'
+                ],
+                tip: 'الخيار الفرعي Array داخل أمر Copy يتيح لك نسخ العنصر بعدد محدد وبمسافات متساوية بضغطة واحدة.'
+            },
+            {
+                id: 'rotate',
+                command: 'ROTATE',
+                alias: 'RO',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'تدوير العناصر',
+                description: 'تدوير العناصر حول نقطة ارتكاز محددة بزاوية معينة أو بمحاذاة عنصر مرجعي.',
+                steps: [
+                    'Select objects: حدد العناصر ثم اضغط Enter',
+                    'Specify base point: حدد مركز الدوران',
+                    'Specify rotation angle or [Copy/Reference]: أدخل الزاوية أو اختر R للتدوير المرجعي'
+                ],
+                tip: 'خيار Reference (R) ممتاز لمحاذاة عنصر مائل بزاوية غير معروفة مع خط آخر في اللوحة.'
+            },
+            {
+                id: 'trim',
+                command: 'TRIM',
+                alias: 'TR',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'قص الزوائد',
+                description: 'قص الأجزاء الزائدة من الخطوط والأقواس عند تقاطعها مع عناصر أخرى.',
+                steps: [
+                    'Select object to trim or shift-select to extend: في الإصدارات الحديثة انقر مباشرة على الجزء المراد قصه',
+                    'Or select cutting edges first then press Enter: أو حدد حدود القص واضغط Enter'
+                ],
+                tip: 'أثناء وجودك داخل أمر TRIM، يمكنك الضغط باستمرار على زر Shift لتحويله مؤقتاً إلى أمر EXTEND!'
+            },
+            {
+                id: 'extend',
+                command: 'EXTEND',
+                alias: 'EX',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'تمديد الخطوط',
+                description: 'تمديد الخطوط والأقواس لتصل وتلتقي تماماً مع أقرب حافة أو عنصر في مسارها.',
+                steps: [
+                    'Select object to extend or shift-select to trim: انقر على طرف الخط المراد تمديده',
+                    'Press Enter to finish: اضغط Enter للإنهاء'
+                ],
+                tip: 'تأكد من تفعيل وضع Quick Mode في شريط الأوامر لتمديد الخطوط بنقرة واحدة دون تحديد الحدود مسبقاً.'
+            },
+            {
+                id: 'offset',
+                command: 'OFFSET',
+                alias: 'O',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'إزاحة متوازية (أوفست)',
+                description: 'إنشاء خطوط أو دوائر أو مضلعات موازية للعنصر الأصلي على مسافة محددة (مثل رسم سمك الجدران).',
+                steps: [
+                    'Specify offset distance or [Through/Erase/Layer]: أدخل مسافة الإزاحة (مثلاً 0.20)',
+                    'Select object to offset: اختر العنصر الأصلي',
+                    'Specify point on side to offset or [Multiple]: انقر في الجهة المطلوبة للإزاحة'
+                ],
+                tip: 'استخدم الخيار Layer داخل Offset لجعل الخط الجديد يُرسم تلقائياً على الطبقة الحالية (Current).'
+            },
+            {
+                id: 'fillet',
+                command: 'FILLET',
+                alias: 'F',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'تدوير أو وصل الأركان',
+                description: 'ربط خطين بقوس ذي نصف قطر محدد، أو إغلاق زاوية حادة بين خطين متباعدين أو متقاطعين.',
+                steps: [
+                    'Select first object or [Undo/Polyline/Radius/Trim/Multiple]: اكتب R لتحديد نصف القطر',
+                    'Specify fillet radius: أدخل قيمة نصف القطر (0 لزاوية حادة)',
+                    'Select first & second object: اختر الخط الأول ثم الثاني'
+                ],
+                tip: 'اضغط زر Shift أثناء اختيار الخطين لعمل زاوية حادة (Radius = 0) مؤقتاً دون تغيير قيمة نصف القطر المحفوظة.'
+            },
+            {
+                id: 'chamfer',
+                command: 'CHAMFER',
+                alias: 'CHA',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'شطف الأركان المائلة',
+                description: 'ربط خطين بخط مائل (شطفة) عن طريق تحديد مسافتين من نقطة التقاطع أو مسافة وزاوية.',
+                steps: [
+                    'Select first line or [Distance/Angle/Polyline]: اكتب D لتحديد مسافتي الشطف',
+                    'Specify first & second chamfer distance: أدخل المسافة الأولى ثم الثانية',
+                    'Select first & second line: اختر الضلعين المراد شطفهما'
+                ],
+                tip: 'مفيد جداً في التفاصيل الميكانيكية وتفاصيل الأرصفة والخرسانة المسلحة.'
+            },
+            {
+                id: 'mirror',
+                command: 'MIRROR',
+                alias: 'MI',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'عكس العناصر (مرآة)',
+                description: 'إنشاء صورة معكوسة متناظرة للعناصر المحددة حول محور انعكاس تحدده بنقطتين.',
+                steps: [
+                    'Select objects: حدد العناصر ثم اضغط Enter',
+                    'Specify first & second point of mirror line: حدد نقطتي محور الانعكاس',
+                    'Erase source objects? [Yes/No] <N>: اختر N للإبقاء على الأصل أو Y لحذفه'
+                ],
+                tip: 'للحفاظ على النصوص مقروءة وغير مقلوبة عند عمل Mirror، تأكد أن المتغير MIRRTEXT = 0.'
+            },
+            {
+                id: 'array',
+                command: 'ARRAY',
+                alias: 'AR',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'تكرار العناصر كمصفوفة',
+                description: 'توزيع نسخ متعددة من العناصر في صفوف وأعمدة (Rectangular)، أو بشكل دائري (Polar)، أو على مسار (Path).',
+                steps: [
+                    'Select objects: حدد العناصر ثم اضغط Enter',
+                    'Enter array type [Rectangular/PAth/POlar]: اختر نوع المصفوفة',
+                    'Adjust counts and spacing in Ribbon: عدّل العدد والمسافات من الشريط العلوي'
+                ],
+                tip: 'المصفوفات في الأوتوكاد تظل ديناميكية (Associative) ويمكن تعديل عددها لاحقاً بنقرة واحدة.'
+            },
+            {
+                id: 'scale',
+                command: 'SCALE',
+                alias: 'SC',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'تكبير وتصغير العناصر',
+                description: 'تغيير حجم العناصر بنسبة تكبير أو تصغير متساوية في جميع الاتجاهات مع الحفاظ على النسب.',
+                steps: [
+                    'Select objects: حدد العناصر ثم اضغط Enter',
+                    'Specify base point: حدد نقطة الأساس الثابتة',
+                    'Specify scale factor or [Copy/Reference]: أدخل معامل التكبير أو اختر R للمقياس المرجعي'
+                ],
+                tip: 'استخدم خيار Reference (R) لضبط مقياس رسم صورة أو مخطط مستورد بناءً على طول معلوم فيه.'
+            },
+            {
+                id: 'stretch',
+                command: 'STRETCH',
+                alias: 'S',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'مط وتمديد الأشكال',
+                description: 'تعديل أطوال وأبعاد أجزاء من الرسم (مثل توسيع غرفة أو تحريك نافذة) دون تفكيك العناصر.',
+                steps: [
+                    'Select objects by Crossing Window (Right-to-Left): حدد الجزء المراد مطّه بنافذة خضراء متقاطعة',
+                    'Specify base point: حدد نقطة الأساس',
+                    'Specify second point: اسحب أو أدخل مسافة التمديد'
+                ],
+                tip: 'يجب التحديد بنافذة خضراء (من اليمين لليسار) تشمل الرؤوس (Vertices) المراد تحريكها فقط.'
+            },
+            {
+                id: 'explode',
+                command: 'EXPLODE',
+                alias: 'X',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'تفجير وتفكيك العناصر المركبة',
+                description: 'تفكيك البلوكات أو البولي لاين أو الأبعاد إلى مكوناتها الأساسية من خطوط وأقواس منفصلة.',
+                steps: [
+                    'Select objects: اختر البلوك أو الشكل المركب',
+                    'Press Enter: اضغط Enter لتفكيكه فوراً'
+                ],
+                tip: 'تجنب تفجير الأبعاد (Dimensions) أو التهشير (Hatch) إلا للضرورة القصوى لأن ذلك يفقدها ديناميكيتها.'
+            },
+            {
+                id: 'join',
+                command: 'JOIN',
+                alias: 'J',
+                category: 'modify',
+                catLabelAr: 'التعديل',
+                catLabelEn: 'Modify',
+                arName: 'دمج وتوصيل الخطوط',
+                description: 'ربط ودمج الخطوط المتصلة أو المتلاقية في النهايات لتصبح عنصر Polyline أو Spline واحداً.',
+                steps: [
+                    'Select source object or multiple objects to join: حدد جميع الخطوط المتصلة',
+                    'Press Enter: اضغط Enter لدمجها في عنصر واحد'
+                ],
+                tip: 'أسرع طريقة لحساب مساحة شكل مغلق مرسوم بخطوط منفصلة: ادمجها بـ JOIN ثم افتح الخصائص (Ctrl+1).'
+            },
+
+            // --- ANNOTATION (الأبعاد والنصوص) ---
+            {
+                id: 'dimlinear',
+                command: 'DIMLINEAR',
+                alias: 'DLI',
+                category: 'annotation',
+                catLabelAr: 'الأبعاد والنصوص',
+                catLabelEn: 'Annotation',
+                arName: 'قياس الأبعاد الأفقية والرأسية',
+                description: 'إنشاء خط بُعد أفقي أو رأسي دقيق بين نقطتين أو لضلع مستقيم.',
+                steps: [
+                    'Specify first & second extension line origin: حدد نقطتي بداية ونهاية البُعد',
+                    'Specify dimension line location: انقر لتحديد مكان خط البُعد'
+                ],
+                tip: 'استخدم الأمر DIMCONTINUE (DCO) لمتابعة رسم سلسلة أبعاد متتالية على نفس الاستقامة بسرعة فائقة.'
+            },
+            {
+                id: 'dimaligned',
+                command: 'DIMALIGNED',
+                alias: 'DAL',
+                category: 'annotation',
+                catLabelAr: 'الأبعاد والنصوص',
+                catLabelEn: 'Annotation',
+                arName: 'قياس الأبعاد المائلة الموازية',
+                description: 'إنشاء خط بُعد موازٍ تماماً للخطوط والأضلاع المائلة لقياس طولها الحقيقي.',
+                steps: [
+                    'Specify first & second extension line origin: حدد طرفي الضلع المائل',
+                    'Specify dimension line location: انقر لوضع خط البُعد الموازي'
+                ],
+                tip: 'يمكنك الضغط على Enter مباشرة بعد تشغيل الأمر ثم النقر على الضلع المائل لقياسه فوراً.'
+            },
+            {
+                id: 'dimstyle',
+                command: 'DIMSTYLE',
+                alias: 'D',
+                category: 'annotation',
+                catLabelAr: 'الأبعاد والنصوص',
+                catLabelEn: 'Annotation',
+                arName: 'إدارة أنماط الأبعاد (Dimension Style)',
+                description: 'التحكم الكامل في حجم نصوص الأبعاد، شكل الأسهم، دقة الفواصل العشرية، والألوان.',
+                steps: [
+                    'Open Dimension Style Manager: تُفتح نافذة أنماط الأبعاد',
+                    'Click Modify or New: عدّل النمط الحالي أو أنشئ نمطاً جديداً لمقياس رسم محدد'
+                ],
+                tip: 'استخدم خاصية Overall Scale في تبويب Fit لتكبير أو تصغير جميع عناصر البُعد بنسبة واحدة.'
+            },
+            {
+                id: 'mtext',
+                command: 'MTEXT',
+                alias: 'MT / T',
+                category: 'annotation',
+                catLabelAr: 'الأبعاد والنصوص',
+                catLabelEn: 'Annotation',
+                arName: 'إدراج نص متعدد الأسطر',
+                description: 'إنشاء فقرات نصية وملاحظات هندسية مع أدوات تنسيق متكاملة للخطوط، القوائم، والرموز.',
+                steps: [
+                    'Specify first & opposite corner: ارسم إطار مربع النص',
+                    'Type text & format in Text Editor: اكتب النص ونسّق الحجم والخط',
+                    'Click outside or Ctrl+Enter to save: اضغط Ctrl+Enter للإنهاء'
+                ],
+                tip: 'لإدراج رمز القطر (Ø) اكتب %%c، ولرمز الدرجة (°) اكتب %%d، ولعلامة (±) اكتب %%p.'
+            },
+
+            // --- LAYERS & BLOCKS (الطبقات والبلوكات) ---
+            {
+                id: 'layer',
+                command: 'LAYER',
+                alias: 'LA',
+                category: 'layers',
+                catLabelAr: 'الطبقات والبلوكات',
+                catLabelEn: 'Layers & Blocks',
+                arName: 'إدارة الطبقات (Layers)',
+                description: 'فتح مدير خصائص الطبقات لإنشاء طبقات جديدة وتنظيم الألوان، أنواع الخطوط، السماكات، والإظهار/الإخفاء.',
+                steps: [
+                    'Open Layer Properties Manager: تُفتح لوحة إدارة الطبقات',
+                    'Alt + N: إنشاء طبقة جديدة (New Layer)',
+                    'Double-click layer name: جعل الطبقة هي النشطة للرسم'
+                ],
+                tip: 'تجنب الرسم على الطبقة الافتراضية (0) أو طبقة (Defpoints)؛ أنشئ طبقات منظمة لكل تخصص.'
+            },
+            {
+                id: 'matchprop',
+                command: 'MATCHPROP',
+                alias: 'MA',
+                category: 'layers',
+                catLabelAr: 'الطبقات والبلوكات',
+                catLabelEn: 'Layers & Blocks',
+                arName: 'نسخ الخصائص (الفرشاة)',
+                description: 'نقل خصائص عنصر (الطبقة، اللون، نوع الخط، السماكة، نمط البُعد) وتطبيقها على عناصر أخرى.',
+                steps: [
+                    'Select source object: اختر العنصر المصدر الذي تريد نسخ خصائصه',
+                    'Select destination object(s): انقر على العناصر المستهدفة لتطبيق الخصائص عليها'
+                ],
+                tip: 'أسرع أداة لتوحيد خصائص النصوص والأبعاد والخطوط عبر اللوحة بالكامل.'
+            },
+            {
+                id: 'block',
+                command: 'BLOCK',
+                alias: 'B',
+                category: 'layers',
+                catLabelAr: 'الطبقات والبلوكات',
+                catLabelEn: 'Layers & Blocks',
+                arName: 'إنشاء بلوك (كتلة)',
+                description: 'تجميع مجموعة من العناصر المتكررة (مثل الأبواب، الأثاث، الأعمدة) في عنصر واحد قابل لإعادة الاستخدام.',
+                steps: [
+                    'Name: أدخل اسماً وصفياً للبلوك',
+                    'Base point (Pick point): حدد نقطة إدراج دقيقة للبلوك',
+                    'Objects (Select objects): اختر العناصر المكونة للبلوك واضغط OK'
+                ],
+                tip: 'ارسم عناصر البلوك الأصلي على الطبقة (0) لكي يكتسب خصائص أي طبقة يُدرج عليها لاحقاً.'
+            },
+            {
+                id: 'insert',
+                command: 'INSERT',
+                alias: 'I',
+                category: 'layers',
+                catLabelAr: 'الطبقات والبلوكات',
+                catLabelEn: 'Layers & Blocks',
+                arName: 'إدراج بلوك في اللوحة',
+                description: 'إدراج البلوكات المحفوظة داخل الملف الحالي أو استيرادها من مكتبات البلوكات الخارجية.',
+                steps: [
+                    'Open Blocks Palette: اختر البلوك المطلوب من القائمة',
+                    'Specify insertion point: انقر في الموقع المطلوب باللوحة',
+                    'Adjust Scale / Rotation if needed: اضبط المقياس أو زاوية الدوران'
+                ],
+                tip: 'يمكنك تفعيل خيار Auto-Placement في الإصدارات الحديثة لمحاذاة البلوكات تلقائياً مع الجدران.'
+            },
+            {
+                id: 'xref',
+                command: 'XREF',
+                alias: 'XR',
+                category: 'layers',
+                catLabelAr: 'الطبقات والبلوكات',
+                catLabelEn: 'Layers & Blocks',
+                arName: 'إدارة المراجع الخارجية (External References)',
+                description: 'إرفاق ملفات DWG أو PDF أو صور كمرجع خارجي مرتبط باللوحة يتحدث تلقائياً عند تعديل الملف الأصلي.',
+                steps: [
+                    'Open External References Palette: تُفتح لوحة المراجع الخارجية',
+                    'Attach DWG: اختر الملف المعماري المرجعي وحدد نقطة الإدراج (0,0,0)'
+                ],
+                tip: 'استخدم دائماً Relative Path عند إرفاق ملفات XREF لضمان عدم فقدان الربط عند نقل مجلد المشروع.'
+            },
+
+            // --- SYSTEM & PLOT (متغيرات النظام والطباعة) ---
+            {
+                id: 'purge',
+                command: 'PURGE',
+                alias: 'PU',
+                category: 'system',
+                catLabelAr: 'متغيرات النظام والطباعة',
+                catLabelEn: 'System & Plot',
+                arName: 'تنظيف الملف من العناصر غير المستخدمة',
+                description: 'حذف البلوكات، الطبقات، أنواع الخطوط، وأنماط الأبعاد غير المستخدمة لتقليل حجم الملف وتسريعه.',
+                steps: [
+                    'Open Purge Dialog Box: تُفتح نافذة التنظيف',
+                    'Check "Purge nested items": فعّل تنظيف العناصر المتداخلة',
+                    'Click "Purge All": اضغط لتنظيف كل العناصر الفائضة'
+                ],
+                tip: 'يُفضل تشغيل أمر PURGE مرتين متتاليتين لضمان حذف البلوكات المتداخلة (Nested Blocks).'
+            },
+            {
+                id: 'overkill',
+                command: 'OVERKILL',
+                alias: 'OVERKILL',
+                category: 'system',
+                catLabelAr: 'متغيرات النظام والطباعة',
+                catLabelEn: 'System & Plot',
+                arName: 'حذف الخطوط المتراكبة والمكررة',
+                description: 'دمج الخطوط المتصلة وحذف الخطوط المكررة فوق بعضها البعض لتنظيف اللوحة وتحسين دقة الالتقاط.',
+                steps: [
+                    'Select objects (All): حدد كامل اللوحة (Ctrl+A) ثم اضغط Enter',
+                    'Configure Delete Duplicate Objects settings: راجع إعدادات التسامح (Tolerance)',
+                    'Click OK: اضغط موافق لتنظيف التكرارات'
+                ],
+                tip: 'أمر أساسي قبل تصدير اللوحات إلى برامج التحليل الإنشائي (ETABS/SAFE) أو ماكينات الليزر CNC.'
+            },
+            {
+                id: 'audit',
+                command: 'AUDIT',
+                alias: 'AUDIT',
+                category: 'system',
+                catLabelAr: 'متغيرات النظام والطباعة',
+                catLabelEn: 'System & Plot',
+                arName: 'فحص وإصلاح أخطاء الملف',
+                description: 'فحص سلامة قاعدة بيانات ملف الرسم واكتشاف العناصر التالفة وإصلاحها تلقائياً.',
+                steps: [
+                    'Fix any errors detected? [Yes/No] <N>: اكتب Y ثم اضغط Enter لإصلاح جميع الأخطاء المكتشفة'
+                ],
+                tip: 'إذا تعطل ملف DWG ولم يفتح، استخدم أمر RECOVER لفتحه وإصلاحه في نفس الوقت.'
+            },
+            {
+                id: 'plot',
+                command: 'PLOT',
+                alias: 'CTRL+P',
+                category: 'system',
+                catLabelAr: 'متغيرات النظام والطباعة',
+                catLabelEn: 'System & Plot',
+                arName: 'الطباعة والتصدير إلى PDF',
+                description: 'إعداد خصائص الطباعة، اختيار الطابعة أو تصدير PDF، ضبط مقاس الورقة، مقياس الرسم، وجدول الألوان (CTB).',
+                steps: [
+                    'Printer/Plotter: اختر DWG To PDF.pc3 للتصدير الرقمي',
+                    'Paper size & Plot area (Window): حدد مقاس الورقة ونافذة الطباعة',
+                    'Plot scale & Plot style table (CTB): اضبط المقياس وسماكات الأقلام ثم Preview'
+                ],
+                tip: 'استخدم دائماً زر Preview (المعاينة) قبل الطباعة للتأكد من ظهور الإطار وسماكات الخطوط بشكل سليم.'
+            },
+            {
+                id: 'filedia',
+                command: 'FILEDIA',
+                alias: 'FILEDIA = 1',
+                category: 'system',
+                catLabelAr: 'متغيرات النظام والطباعة',
+                catLabelEn: 'System Variable',
+                arName: 'متغير إظهار نوافذ الملفات',
+                description: 'متغير نظام يتحكم في إظهار نوافذ الحوار الرسومية (Dialog Boxes) عند فتح أو حفظ أو طباعة الملفات.',
+                steps: [
+                    'Enter new value for FILEDIA <0>: اكتب 1 ثم اضغط Enter لاستعادة النوافذ الرسومية'
+                ],
+                tip: 'إذا اختفت نافذة Open أو Save As وظهر المسار في سطر الأوامر فقط، فهذا المتغير يكون قد تحول إلى 0.'
+            },
+            {
+                id: 'pickfirst',
+                command: 'PICKFIRST',
+                alias: 'PICKFIRST = 1',
+                category: 'system',
+                catLabelAr: 'متغيرات النظام والطباعة',
+                catLabelEn: 'System Variable',
+                arName: 'متغير التحديد المسبق للعناصر',
+                description: 'يتيح لك تحديد العناصر أولاً ثم تنفيذ الأمر عليها (مثل الضغط على زر Delete أو Copy).',
+                steps: [
+                    'Enter new value for PICKFIRST <0>: اكتب 1 ثم اضغط Enter لتفعيل التحديد المسبق'
+                ],
+                tip: 'أشهر سبب لتوقف زر Delete عن حذف العناصر في الأوتوكاد هو تحول PICKFIRST إلى 0.'
+            },
+
+            // --- FUNCTION KEYS F1-F12 (الاختصارات السريعة) ---
+            {
+                id: 'f3-osnap',
+                command: 'OSNAP (F3)',
+                alias: 'F3 / OS',
+                category: 'fkeys',
+                catLabelAr: 'الاختصارات السريعة F1-F12',
+                catLabelEn: 'Function Key',
+                arName: 'تشغيل/إيقاف الالتقاط الدقيق (Object Snap)',
+                description: 'تفعيل أو إيقاف التقاط النقاط الهندسية الدقيقة مثل نهاية الخط (Endpoint)، المنتصف (Midpoint)، والمركز (Center).',
+                steps: [
+                    'Press F3: للتبديل السريع بين التشغيل والإيقاف أثناء الرسم',
+                    'Type OS + Enter: لفتح إعدادات واختيار نقاط الالتقاط المفضلة'
+                ],
+                tip: 'اضغط Shift + كليك يمين أثناء أي أمر رسم لإظهار قائمة التقاط مؤقتة لمرة واحدة (مثل Mid Between 2 Points).'
+            },
+            {
+                id: 'f8-ortho',
+                command: 'ORTHO MODE (F8)',
+                alias: 'F8',
+                category: 'fkeys',
+                catLabelAr: 'الاختصارات السريعة F1-F12',
+                catLabelEn: 'Function Key',
+                arName: 'تشغيل/إيقاف وضع التعامد (Ortho)',
+                description: 'تقييد حركة المؤشر والرسم والتحريك في الاتجاهين الأفقي والرأسي المتعامدين (0، 90، 180، 270 درجة) فقط.',
+                steps: [
+                    'Press F8: تفعيل أو إلغاء وضع التعامد فوراً في أي لحظة'
+                ],
+                tip: 'يمكنك الضغط باستمرار على مفتاح Shift أثناء الرسم لتفعيل التعامد مؤقتاً دون الضغط على F8.'
+            },
+            {
+                id: 'f10-polar',
+                command: 'POLAR TRACKING (F10)',
+                alias: 'F10',
+                category: 'fkeys',
+                catLabelAr: 'الاختصارات السريعة F1-F12',
+                catLabelEn: 'Function Key',
+                arName: 'التتبع القطبي للزوايا (Polar Tracking)',
+                description: 'إظهار خطوط إرشادية خضراء منقطة عند زوايا محددة مسبقاً (مثل 15°، 30°، 45°، 90°) لتسهيل الرسم المائل.',
+                steps: [
+                    'Press F10: تفعيل التتبع القطبي (يلغي تفعيل Ortho F8 تلقائياً)'
+                ],
+                tip: 'يُعد Polar Tracking بديلاً أكثر مرونة من Ortho لأنه يشمل الزوايا القائمة والمائلة معاً.'
+            },
+            {
+                id: 'f7-grid',
+                command: 'GRID & SNAP (F7 / F9)',
+                alias: 'F7 / F9',
+                category: 'fkeys',
+                catLabelAr: 'الاختصارات السريعة F1-F12',
+                catLabelEn: 'Function Key',
+                arName: 'إظهار الشبكة والقفز الشبكي',
+                description: 'مفتاح F7 لإظهار أو إخفاء الشبكة الهندسية في الخلفية، ومفتاح F9 لتقييد حركة المؤشر على نقاط الشبكة.',
+                steps: [
+                    'Press F7: إظهار/إخفاء شبكة الرسم (Grid)',
+                    'Press F9: تفعيل/إيقاف القفز الشبكي (Snap Mode)'
+                ],
+                tip: 'إذا شعرت أن المؤشر يتحرك بشكل متقطع ويقفز فجأة، اضغط F9 لإيقاف Snap Mode.'
+            },
+            {
+                id: 'f12-dynmode',
+                command: 'DYNAMIC INPUT (F12)',
+                alias: 'F12',
+                category: 'fkeys',
+                catLabelAr: 'الاختصارات السريعة F1-F12',
+                catLabelEn: 'Function Key',
+                arName: 'الإدخال الديناميكي بجانب المؤشر',
+                description: 'إظهار مربعات إدخال الأطوال والزوايا وقائمة الأوامر مباشرة بجانب مؤشر الماوس في منطقة الرسم.',
+                steps: [
+                    'Press F12: تشغيل أو إيقاف مربعات الإدخال الديناميكية بجانب المؤشر'
+                ],
+                tip: 'استخدم مفتاح Tab للتنقل بين مربع الطول ومربع الزاوية أثناء تفعيل Dynamic Input.'
+            }
+        ];
+
+        // State variables
+        let currentCategory = 'all';
+        let currentSearchQuery = '';
+        let favoriteIds = JSON.parse(localStorage.getItem('autocad_hub_favorites')) || [];
+
+        // DOM Elements
+        const commandsGrid = document.getElementById('commandsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const visibleCountEl = document.getElementById('visibleCount');
+        const emptyState = document.getElementById('emptyState');
+        const categoryTabs = document.querySelectorAll('.cat-btn');
+        const terminalForm = document.getElementById('terminalForm');
+        const terminalInput = document.getElementById('terminalInput');
+        const terminalHistory = document.getElementById('terminalHistory');
+        const favBadgeCount = document.getElementById('favBadgeCount');
+
+        /**
+         * Updates the favorites counter badge in the navbar and persists to LocalStorage
+         */
+        function saveFavorites() {
+            localStorage.setItem('autocad_hub_favorites', JSON.stringify(favoriteIds));
+            favBadgeCount.textContent = favoriteIds.length;
+        }
+
+        /**
+         * Toggles a command ID in the user's personal Cheat Sheet
+         */
+        function toggleFavorite(cmdId) {
+            const index = favoriteIds.indexOf(cmdId);
+            const cmdObj = cadCommands.find(c => c.id === cmdId);
+            if (!cmdObj) return;
+
+            if (index === -1) {
+                favoriteIds.push(cmdId);
+                showToast(cmdObj.command, 'تمت الإضافة إلى ورقة الغش الخاصة بك');
+            } else {
+                favoriteIds.splice(index, 1);
+                showToast(cmdObj.command, 'تمت الإزالة من ورقة الغش');
+            }
+            saveFavorites();
+            renderCommands();
+            renderCheatSheetModal();
+        }
+
+        /**
+         * Returns badge styling based on command category
+         */
+        function getCategoryBadgeStyle(category) {
+            const styles = {
+                draw: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
+                modify: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+                layers: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+                annotation: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+                system: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
+                fkeys: 'bg-sky-500/10 text-sky-400 border-sky-500/30'
+            };
+            return styles[category] || styles.draw;
+        }
+
+        /**
+         * Renders the filtered list of AutoCAD command cards
+         */
+        function renderCommands() {
+            const query = currentSearchQuery.trim().toLowerCase();
+
+            const filtered = cadCommands.filter(item => {
+                const matchesCategory = currentCategory === 'all' || item.category === currentCategory;
+                if (!matchesCategory) return false;
+
+                if (!query) return true;
+
+                return (
+                    item.command.toLowerCase().includes(query) ||
+                    item.alias.toLowerCase().includes(query) ||
+                    item.arName.toLowerCase().includes(query) ||
+                    item.description.toLowerCase().includes(query) ||
+                    item.catLabelAr.toLowerCase().includes(query) ||
+                    item.catLabelEn.toLowerCase().includes(query)
+                );
+            });
+
+            visibleCountEl.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                commandsGrid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            commandsGrid.innerHTML = filtered.map(cmd => {
+                const isFav = favoriteIds.includes(cmd.id);
+                return `
+                <article class="group relative flex flex-col justify-between rounded-2xl bg-slate-900/90 hover:bg-slate-800/95 border ${isFav ? 'border-amber-500/50' : 'border-slate-700/80'} hover:border-cyan-500/60 p-5 transition-all duration-200 shadow-lg hover:shadow-cyan-500/10">
+                    <div>
+                        <!-- Top Row: English Command Name & Shortcut Badge -->
+                        <div dir="ltr" class="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                                <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded border ${getCategoryBadgeStyle(cmd.category)}">
+                                    ${cmd.catLabelEn} • ${cmd.catLabelAr}
+                                </span>
+                                <h3 class="font-mono text-xl font-extrabold text-white mt-2 tracking-wide group-hover:text-cyan-400 transition-colors">
+                                    ${cmd.command}
+                                </h3>
+                            </div>
+                            <div class="flex flex-col items-end">
+                                <span class="text-[10px] font-mono text-slate-400 uppercase mb-0.5">Shortcut</span>
+                                <span class="font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm">
+                                    ${cmd.alias}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Arabic Title & Explanation -->
+                        <div class="mt-2 pt-3 border-t border-slate-800/90">
+                            <h4 class="text-base font-bold text-slate-100 mb-1">${cmd.arName}</h4>
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                                ${cmd.description}
+                            </p>
+                        </div>
+
+                        <!-- Command Line Steps -->
+                        <div class="mt-4 bg-slate-950/80 rounded-xl p-3 border border-slate-800/90">
+                            <div class="text-[11px] font-bold text-cyan-400 mb-1.5 flex items-center gap-1.5">
+                                <i class="fa-solid fa-terminal text-[10px]"></i>
+                                <span>خطوات سطر الأوامر:</span>
+                            </div>
+                            <ul class="space-y-1 text-[11px] text-slate-300 font-sans">
+                                ${cmd.steps.map(step => `
+                                    <li class="flex items-start gap-1.5">
+                                        <span class="text-amber-500 mt-0.5">▸</span>
+                                        <span>${step}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer Actions -->
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                        <button 
+                            onclick="runSimulatedCommand('${cmd.command}')" 
+                            class="flex-1 py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-cyan-400 border border-slate-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
+                            title="تجربة الأمر في المحاكي"
+                        >
+                            <i class="fa-solid fa-play text-[10px] text-cyan-400"></i>
+                            <span>محاكاة</span>
+                        </button>
+                        <button 
+                            onclick="copyCommand('${cmd.command}')" 
+                            class="flex-1 py-2 px-2.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500 text-cyan-400 hover:text-slate-950 border border-cyan-500/40 text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+                        >
+                            <i class="fa-regular fa-copy"></i>
+                            <span>نسخ</span>
+                        </button>
+                        <button 
+                            onclick="toggleFavorite('${cmd.id}')" 
+                            class="py-2 px-3 rounded-lg ${isFav ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 hover:bg-amber-500/20 text-slate-300 hover:text-amber-400 border-slate-700'} border text-xs font-bold transition-all flex items-center justify-center"
+                            title="${isFav ? 'إزالة من ورقة الغش' : 'حفظ في ورقة الغش الخاصة بي'}"
+                        >
+                            <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Renders the user's saved commands inside the My Cheat Sheet modal
+         */
+        function renderCheatSheetModal() {
+            const listEl = document.getElementById('cheatSheetList');
+            const emptyEl = document.getElementById('emptyCheatSheet');
+            const printBtn = document.getElementById('printBtn');
+            const clearFavBtn = document.getElementById('clearFavBtn');
+
+            const favItems = cadCommands.filter(c => favoriteIds.includes(c.id));
+
+            if (favItems.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                printBtn.classList.add('opacity-50', 'pointer-events-none');
+                clearFavBtn.classList.add('opacity-50', 'pointer-events-none');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            printBtn.classList.remove('opacity-50', 'pointer-events-none');
+            clearFavBtn.classList.remove('opacity-50', 'pointer-events-none');
+
+            listEl.innerHTML = favItems.map(cmd => `
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 print:border-gray-300 print:bg-white flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <div dir="ltr" class="flex items-center gap-2">
+                            <span class="font-mono font-extrabold text-cyan-400 print:text-black text-base">${cmd.command}</span>
+                            <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 print:border print:border-black print:text-black">
+                                ${cmd.alias}
+                            </span>
+                        </div>
+                        <div class="text-sm font-bold text-slate-200 print:text-black">${cmd.arName}</div>
+                        <p class="text-xs text-slate-400 print:text-gray-700 leading-relaxed">${cmd.description}</p>
+                    </div>
+                    <button onclick="toggleFavorite('${cmd.id}')" class="no-print text-slate-500 hover:text-rose-400 p-1" title="حذف من القائمة">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openCheatSheetModal() {
+            renderCheatSheetModal();
+            document.getElementById('cheatSheetModal').classList.remove('hidden');
+        }
+
+        function closeCheatSheetModal() {
+            document.getElementById('cheatSheetModal').classList.add('hidden');
+        }
+
+        function clearFavorites() {
+            favoriteIds = [];
+            saveFavorites();
+            renderCommands();
+            renderCheatSheetModal();
+        }
+
+        function printCheatSheet() {
+            window.print();
+        }
+
+        /**
+         * Copies command string to clipboard using execCommand fallback
+         */
+        function copyCommand(cmdText) {
+            const tempInput = document.createElement('input');
+            tempInput.value = cmdText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(cmdText, 'تم نسخ الأمر إلى الحافظة');
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        /**
+         * Displays visual toast confirmation
+         */
+        let toastTimeout;
+        function showToast(cmdText, subtitle = 'تم نسخ الأمر إلى الحافظة') {
+            const toast = document.getElementById('copyToast');
+            const toastCmdText = document.getElementById('toastCmdText');
+            const toastSubText = toast.querySelector('p.text-xs');
+            if (toastSubText) toastSubText.textContent = subtitle;
+            toastCmdText.textContent = cmdText;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        /**
+         * Clears search input and resets grid
+         */
+        function clearSearch() {
+            searchInput.value = '';
+            currentSearchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            renderCommands();
+            searchInput.focus();
+        }
+
+        /**
+         * Interactive Command Line Simulator Logic
+         */
+        function runSimulatedCommand(rawInput) {
+            const input = rawInput.trim().toUpperCase();
+            if (!input) return;
+
+            // Scroll to simulator if triggered from a card
+            const simSection = document.getElementById('simulator-section');
+            const rect = simSection.getBoundingClientRect();
+            if (rect.top < 0 || rect.bottom > window.innerHeight) {
+                simSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            // Find matching command by full name, partial command, or any of its aliases
+            const matched = cadCommands.find(c => {
+                const aliases = c.alias.split('/').map(a => a.trim().toUpperCase());
+                const baseCmd = c.command.split(' ')[0].toUpperCase();
+                return c.command.toUpperCase() === input || baseCmd === input || aliases.includes(input);
+            });
+
+            const entryDiv = document.createElement('div');
+            entryDiv.className = 'border-r-2 border-cyan-500 pr-3 py-1 space-y-1.5 bg-slate-900/50 rounded-l-lg p-2.5';
+
+            if (matched) {
+                entryDiv.innerHTML = `
+                    <div dir="ltr" class="flex items-center justify-between text-xs">
+                        <span class="text-slate-400">Command: <strong class="text-white">${input}</strong></span>
+                        <span class="text-amber-400 font-bold">[${matched.command} | Alias: ${matched.alias}]</span>
+                    </div>
+                    <div class="font-sans text-sm font-bold text-cyan-400">
+                        ${matched.arName} — <span class="text-xs font-normal text-slate-300">${matched.description}</span>
+                    </div>
+                    <div dir="ltr" class="space-y-1 pl-2 border-l border-slate-700 text-xs text-slate-300">
+                        ${matched.steps.map(s => `<div><span class="text-cyan-500">>_</span> ${s}</div>`).join('')}
+                    </div>
+                    <div class="font-sans text-xs text-amber-300/90 bg-amber-500/10 px-2.5 py-1.5 rounded border border-amber-500/20">
+                        <i class="fa-solid fa-lightbulb text-amber-400 ml-1"></i> <strong>نصيحة هندسية:</strong> ${matched.tip}
+                    </div>
+                `;
+            } else {
+                entryDiv.className = 'border-r-2 border-rose-500 pr-3 py-1 bg-rose-950/20 rounded-l-lg p-2.5';
+                entryDiv.innerHTML = `
+                    <div dir="ltr" class="text-xs text-slate-400">Command: <strong class="text-white">${input}</strong></div>
+                    <div dir="ltr" class="text-xs text-rose-400">Unknown command "${input}". Press F1 for help.</div>
+                    <div class="font-sans text-xs text-slate-300 mt-1">
+                        الأمر غير مسجل في المحاكي. جرب أوامر مثل: <code class="text-cyan-400">L</code>, <code class="text-cyan-400">PL</code>, <code class="text-cyan-400">TR</code>, <code class="text-cyan-400">O</code>, <code class="text-cyan-400">MI</code>, <code class="text-cyan-400">FILEDIA</code>, <code class="text-cyan-400">OVERKILL</code>.
+                    </div>
+                `;
+            }
+
+            terminalHistory.appendChild(entryDiv);
+            terminalHistory.scrollTop = terminalHistory.scrollHeight;
+            terminalInput.value = '';
+        }
+
+        function clearTerminal() {
+            terminalHistory.innerHTML = `
+                <div class="text-slate-400 text-xs">
+                    <span class="text-cyan-400">Command history cleared.</span> — <span class="font-sans">تم مسح سجل الأوامر.</span>
+                </div>
+            `;
+        }
+
+        function scrollToSection(sectionId) {
+            const el = document.getElementById(sectionId);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => {
+            currentSearchQuery = e.target.value;
+            if (currentSearchQuery.length > 0) {
+                clearSearchBtn.classList.remove('hidden');
+            } else {
+                clearSearchBtn.classList.add('hidden');
+            }
+            renderCommands();
+        });
+
+        categoryTabs.forEach(btn => {
+            btn.addEventListener('click', () => {
+                categoryTabs.forEach(b => {
+                    b.classList.remove('active', 'bg-cyan-500', 'text-slate-950', 'shadow-md', 'shadow-cyan-500/20', 'font-bold');
+                    b.classList.add('bg-slate-800/90', 'text-slate-300', 'border', 'border-slate-700', 'font-semibold');
+                });
+
+                btn.classList.remove('bg-slate-800/90', 'text-slate-300', 'border', 'border-slate-700', 'font-semibold');
+                btn.classList.add('active', 'bg-cyan-500', 'text-slate-950', 'shadow-md', 'shadow-cyan-500/20', 'font-bold');
+
+                currentCategory = btn.getAttribute('data-cat');
+                renderCommands();
+            });
+        });
+
+        terminalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            runSimulatedCommand(terminalInput.value);
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeCheatSheetModal();
+        });
+
+        // Initial Render
+        document.addEventListener('DOMContentLoaded', () => {
+            favBadgeCount.textContent = favoriteIds.length;
+            renderCommands();
+        });
+    </script>
+</body>
+</html>
